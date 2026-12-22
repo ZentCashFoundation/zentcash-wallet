@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Route, Routes, useNavigate } from "react-router-dom";
 import "bulma/css/bulma.min.css";
@@ -18,17 +18,38 @@ import ReceivePage from "./pages/ReceivePage";
 import AddressBookPage from "./pages/AddressBookPage";
 import SettingsPage from "./pages/SettingsPage";
 import AppLayout from "./components/AppLayout";
+import Layout from "./components/Layout";
 import MenuActions from "./components/MenuActions";
 
 // Primera pantalla: login si ya hay una wallet configurada, si no, primer arranque
 function Entry() {
     const navigate = useNavigate();
+    const [error, setError] = useState("");
+
     useEffect(() => {
+        let active = true;
         window.zent.config
             .get()
-            .then(config => navigate(config.walletFile ? "/login" : "/startup", { replace: true }));
+            .then(config => {
+                if (active) navigate(config.walletFile ? "/login" : "/startup", { replace: true });
+            })
+            .catch(err => {
+                if (active) setError(String((err && err.message) || err));
+            });
+        return () => {
+            active = false;
+        };
     }, [navigate]);
-    return null;
+
+    return (
+        <Layout>
+            {error ? (
+                <p className="help is-danger">Could not load wallet configuration: {error}</p>
+            ) : (
+                <p className="has-text-centered">Loading wallet configuration...</p>
+            )}
+        </Layout>
+    );
 }
 
 function App() {

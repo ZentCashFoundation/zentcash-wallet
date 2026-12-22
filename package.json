@@ -23,7 +23,7 @@
     "clean": "rimraf dist release",
     "build": "cross-env NODE_ENV=production webpack --config webpack/webpack.main.js && cross-env NODE_ENV=production webpack --config webpack/webpack.renderer.js",
     "dev": "concurrently -k -n main,renderer,app \"webpack --config webpack/webpack.main.js --watch\" \"webpack serve --config webpack/webpack.renderer.js\" \"wait-on dist/main/main.js dist/preload/preload.js dist/backend/backend.js dist/backend/backend.html http://localhost:1212 && electron .\"",
-    "start": "electron .",
+    "start": "npm run build && electron .",
     "rebuild": "electron-rebuild -f -w zentcash-crypto",
     "postinstall": "npm run rebuild",
     "package": "npm run build && electron-builder build --publish never",
@@ -122,7 +122,7 @@
     "source-code-pro": "^2.42.0",
     "style-loader": "^4.0.0",
     "wait-on": "^9.5.1",
-    "webpack": "^5.114.2",
+    "webpack": "^5.113.0",
     "webpack-cli": "^7.3.3",
     "webpack-dev-server": "^6.4.0",
     "webpack-merge": "^6.0.1"
