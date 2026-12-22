@@ -1,0 +1,70 @@
+name: Build Zent Cash Wallet
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # solo se usa para subir los binarios a una release
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-latest
+          - name: Windows x64
+            os: windows-latest
+          - name: macOS arm64
+            os: macos-latest
+          - name: macOS x64
+            os: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # zentcash-crypto es un módulo nativo: `postinstall` lo recompila contra Electron.
+      # Ubuntu, Windows y macOS ya traen compilador de C++ y Python.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Package
+        run: npm run package
+
+      - name: Print checksums
+        shell: bash
+        run: |
+          cd release
+          if [ "$RUNNER_OS" == "macOS" ]; then SUM="shasum -a 256"; else SUM="sha256sum"; fi
+          find . -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' \) -print0 | xargs -0 $SUM
+
+      - name: Store build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: zentcash-wallet-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/*.dmg
+          if-no-files-found: error
+
+      - name: Upload to GitHub release
+        if: github.event_name == 'release' && github.repository == 'ZentCashFoundation/zentcash-wallet'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          find . -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' \) -print0 | xargs -0 gh release upload "${{ github.event.release.tag_name }}" --clobber

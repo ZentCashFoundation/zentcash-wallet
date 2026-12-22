@@ -1,0 +1,362 @@
+/*
+ * Zent Cash Wallet - estilos propios sobre Bulma 0.9 (tema claro y oscuro)
+ * El tema se elige con data-theme="light" | "dark" en <html> (ver ThemeContext).
+ * Paleta oscura tomada de la billetera antigua: #363636 de fondo, #242424 y #2b2b2b en superficies.
+ */
+
+/* ---------- Base ---------- */
+
+html {
+    overflow-y: auto;
+    background-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    /* Evita el destello blanco antes de que se cargue la configuración */
+    html:not([data-theme]) {
+        background-color: #363636;
+    }
+}
+
+.is-family-monospace {
+    font-family: "Source Code Pro", monospace !important;
+}
+
+.fadein {
+    animation: fadein 0.4s ease both;
+}
+
+@keyframes fadein {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.link-action {
+    cursor: pointer;
+}
+
+/* ---------- Pantallas de entrada (inicio, login, crear, importar) ---------- */
+
+.auth-wrap {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+}
+
+.auth-wrap .theme-toggle {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+.brand-name {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- Estructura con la wallet abierta ---------- */
+
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.app-navbar {
+    flex: 0 0 auto;
+    border-bottom: 1px solid #dbdbdb;
+}
+
+.app-main {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+}
+
+.app-statusbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.6rem 1.5rem;
+    border-top: 1px solid #dbdbdb;
+    background-color: #f5f5f5;
+    font-size: 0.9rem;
+}
+
+.app-statusbar .progress {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.balance-amount {
+    font-size: 2.25rem;
+    font-weight: 600;
+}
+
+.tx-hash {
+    display: inline-block;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+/* ---------- Tema oscuro ---------- */
+
+html[data-theme="dark"] {
+    background-color: #363636;
+    color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+    background-color: #363636;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .title,
+[data-theme="dark"] .label,
+[data-theme="dark"] strong,
+[data-theme="dark"] b,
+[data-theme="dark"] .content h1,
+[data-theme="dark"] .content h2,
+[data-theme="dark"] .content h3 {
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .subtitle,
+[data-theme="dark"] .heading,
+[data-theme="dark"] .help,
+[data-theme="dark"] .checkbox,
+[data-theme="dark"] .radio {
+    color: #dbdbdb;
+}
+
+[data-theme="dark"] .help.is-danger {
+    color: #ff6b8a;
+}
+
+[data-theme="dark"] a:not(.button):not(.navbar-item):not(.tab):not(.menu-link) {
+    color: #48c78e;
+}
+
+[data-theme="dark"] a:not(.button):not(.navbar-item):not(.tab):not(.menu-link):hover {
+    color: #f5f5f5;
+}
+
+/* Superficies */
+
+[data-theme="dark"] .box {
+    background-color: #2b2b2b;
+    color: #f5f5f5;
+    box-shadow: 0 0.5em 1em -0.125em rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .app-navbar {
+    background-color: #242424;
+    border-bottom-color: #4a4a4a;
+}
+
+[data-theme="dark"] .app-statusbar {
+    background-color: #242424;
+    border-top-color: #4a4a4a;
+    color: #dbdbdb;
+}
+
+[data-theme="dark"] .navbar-menu,
+[data-theme="dark"] .navbar-brand {
+    background-color: transparent;
+}
+
+[data-theme="dark"] a.navbar-item,
+[data-theme="dark"] .navbar-item,
+[data-theme="dark"] .navbar-link {
+    color: #dbdbdb;
+}
+
+[data-theme="dark"] a.navbar-item:hover,
+[data-theme="dark"] a.navbar-item.is-active {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+/* Formularios */
+
+[data-theme="dark"] .input,
+[data-theme="dark"] .textarea,
+[data-theme="dark"] .select select {
+    background-color: #242424;
+    border-color: #4a4a4a;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .input::placeholder,
+[data-theme="dark"] .textarea::placeholder {
+    color: #8a8a8a;
+}
+
+[data-theme="dark"] .input:hover,
+[data-theme="dark"] .textarea:hover,
+[data-theme="dark"] .select select:hover {
+    border-color: #6b6b6b;
+}
+
+[data-theme="dark"] .input:focus,
+[data-theme="dark"] .textarea:focus,
+[data-theme="dark"] .select select:focus {
+    border-color: #00d1b2;
+}
+
+[data-theme="dark"] .input.is-danger {
+    border-color: #f14668;
+}
+
+[data-theme="dark"] .input[disabled],
+[data-theme="dark"] .input[readonly],
+[data-theme="dark"] .textarea[readonly],
+[data-theme="dark"] .select select[disabled] {
+    background-color: #2f2f2f;
+    color: #bdbdbd;
+}
+
+[data-theme="dark"] .select:not(.is-multiple):not(.is-loading)::after {
+    border-color: #f5f5f5;
+}
+
+/* Botones: solo los neutros, para no pisar los de color de Bulma */
+
+[data-theme="dark"]
+    .button:not(.is-primary):not(.is-success):not(.is-warning):not(.is-danger):not(.is-info):not(.is-link) {
+    background-color: #2b2b2b;
+    border-color: #4a4a4a;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"]
+    .button:not(.is-primary):not(.is-success):not(.is-warning):not(.is-danger):not(.is-info):not(.is-link):hover {
+    background-color: #3a3a3a;
+    border-color: #6b6b6b;
+}
+
+/* Tablas */
+
+[data-theme="dark"] .table {
+    background-color: transparent;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .table th {
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .table td,
+[data-theme="dark"] .table th {
+    border-color: #4a4a4a;
+}
+
+[data-theme="dark"] .table.is-striped tbody tr:not(.is-selected):nth-child(even) {
+    background-color: #242424;
+}
+
+[data-theme="dark"] .table.is-hoverable tbody tr:not(.is-selected):hover {
+    background-color: #3a3a3a;
+}
+
+/* Pestañas */
+
+[data-theme="dark"] .menu-label {
+    color: #dbdbdb;
+}
+
+[data-theme="dark"] .menu-list a.menu-link {
+    color: #dbdbdb;
+}
+
+[data-theme="dark"] .menu-list a.menu-link:hover {
+    background-color: #242424;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .menu-list a.menu-link.is-active {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .tabs ul {
+    border-bottom-color: #4a4a4a;
+}
+
+[data-theme="dark"] .tabs a {
+    color: #dbdbdb;
+    border-bottom-color: #4a4a4a;
+}
+
+[data-theme="dark"] .tabs a:hover {
+    background-color: #2b2b2b;
+    border-bottom-color: #ffffff;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .tabs li.is-active a {
+    color: #00d1b2;
+    border-bottom-color: #00d1b2;
+}
+
+/* Modales y avisos */
+
+[data-theme="dark"] .modal-background {
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .modal-card-head,
+[data-theme="dark"] .modal-card-foot {
+    background-color: #242424;
+    border-color: #4a4a4a;
+}
+
+[data-theme="dark"] .modal-card-title {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .modal-card-body {
+    background-color: #2b2b2b;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"]
+    .notification:not(.is-success):not(.is-danger):not(.is-warning):not(.is-info):not(.is-primary):not(.is-link) {
+    background-color: #242424;
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .progress {
+    background-color: #4a4a4a;
+}
+
+/* ---------- Barra de desplazamiento ---------- */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    outline: 1px solid slategrey;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+    background-color: #2b2b2b;
+}
