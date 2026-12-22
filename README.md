@@ -1,21 +1,24 @@
 # Zent Cash Wallet
 
-![Download Count](https://img.shields.io/github/downloads/ZentCashFoundation/zentcash-wallet/total.svg)
-![Open Issue Count](https://img.shields.io/github/issues/ZentCashFoundation/zentcash-wallet)
-![License](https://img.shields.io/github/license/ZentCashFoundation/zentcash-wallet)
+![Zent Cash](https://github.com/ZentCashFoundation/brand/blob/master/logo/wordmark/zentcash_wordmark_color.png "Zent Cash")
+
 ![Version](https://img.shields.io/github/v/release/ZentCashFoundation/zentcash-wallet)
+![Open Issue Count](https://img.shields.io/github/issues/ZentCashFoundation/zentcash-wallet)
+![Download Count](https://img.shields.io/github/downloads/ZentCashFoundation/zentcash-wallet/total.svg)
+![License](https://img.shields.io/github/license/ZentCashFoundation/zentcash-wallet)
+![Discord](https://img.shields.io/discord/527428494154792960?label=Discord%20-%20Zent%20Cash%20[ZTC]) 
 
 ### Master Build Status
 
 [![Build Zent Cash Wallet](https://github.com/ZentCashFoundation/zentcash-wallet/actions/workflows/build.yml/badge.svg)](https://github.com/ZentCashFoundation/zentcash-wallet/actions/workflows/build.yml)
 
 <p>
-  Zent Cash Wallet is a Zent Cash Wallet that uses <a href="http://electron.atom.io/">Electron</a>, <a href="https://facebook.github.io/react/">React</a>, and <a href="https://github.com/ZentCashFoundation/zentcash-wallet-backend-js">zentcash-wallet-backend-js</a>.
+  Zent Cash Wallet is a Zent Cash Wallet that uses <a href="http://electron.atom.io/">Electron</a>, <a href="https://es.react.dev">React</a>, and <a href="https://github.com/ZentCashFoundation/zentcash-wallet-backend-js">zentcash-wallet-backend-js</a>.
 </p>
 
 ## Installing
 
-**Check out the full tutorial on how to install and use this wallet at the [official Zent Cash docs page](https://docs.zent.cash/guides/wallets/using-zentcash-wallet)!**
+**Check out the full tutorial on how to install and use this wallet at the [official Zent Cash docs page](https://docs.zent.cash/docs/category/wallets-guides)!**
 
 ## Development Setup (All Platforms)
 
@@ -28,8 +31,6 @@
 -   Yarn https://yarnpkg.com/en/
 
 -   Git https://git-scm.com/downloads
-
-Tip: If you already have a different version of node.js installed besides 14.x, try using [Node Version Manager](https://github.com/nvm-sh/nvm#install--update-script).
 
 #### Setup
 
