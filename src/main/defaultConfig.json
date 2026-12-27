@@ -5,6 +5,7 @@
     "autoSelectDaemon": true,
     "minimizeToTray": false,
     "notifications": true,
+    "language": "auto",
     "logLevel": "DISABLED",
     "daemonHost": "seedpro2.zent.cash",
     "daemonPort": 21698,

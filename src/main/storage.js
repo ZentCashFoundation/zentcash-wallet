@@ -9,6 +9,9 @@ export const programDirectory = path.join(os.homedir(), ".zentcashwallet");
 export const logsDirectory = path.join(programDirectory, "logs");
 
 const configPath = path.join(programDirectory, "config.json");
+const logPath = path.join(logsDirectory, "walletbackend.log");
+const maxLogSize = 5 * 1024 * 1024;
+let logSize = null;
 const addressBookPath = path.join(programDirectory, "addressBook.json");
 
 let config = { ...defaultConfig };
@@ -31,6 +34,23 @@ const loadJson = file => {
 
 const backupInvalid = file => {
     fs.copyFileSync(file, file.replace(/\.json$/, ".notvalid.json"));
+};
+
+// Añade una línea al log del backend. Al pasar de 5 MB se conserva solo el anterior (walletbackend.log.1).
+// Un fallo al registrar nunca debe afectar a la wallet.
+export const appendLog = line => {
+    try {
+        if (logSize === null) logSize = fs.existsSync(logPath) ? fs.statSync(logPath).size : 0;
+        if (logSize > maxLogSize) {
+            fs.renameSync(logPath, `${logPath}.1`);
+            logSize = 0;
+        }
+        const entry = `${line}\n`;
+        fs.appendFileSync(logPath, entry);
+        logSize += Buffer.byteLength(entry);
+    } catch {
+        // sin acción
+    }
 };
 
 export const loadConfig = () => {
@@ -58,7 +78,7 @@ export const loadConfig = () => {
 
 export const getConfig = () => ({ ...config });
 
-export const setConfig = (key, value) => {
+const validate = (key, value) => {
     if (!Object.prototype.hasOwnProperty.call(defaultConfig, key)) {
         throw new Error(`Unknown config key: ${key}`);
     }
@@ -68,7 +88,19 @@ export const setConfig = (key, value) => {
     if (typeof value === "number" && !Number.isFinite(value)) {
         throw new Error(`Invalid number for config key: ${key}`);
     }
+};
+
+export const setConfig = (key, value) => {
+    validate(key, value);
     config = { ...config, [key]: value };
+    writeJson(configPath, config);
+    return { ...config };
+};
+
+// Valida todos los valores antes de guardar ninguno y escribe el fichero una sola vez
+export const setConfigMany = values => {
+    Object.keys(values).forEach(key => validate(key, values[key]));
+    config = { ...config, ...values };
     writeJson(configPath, config);
     return { ...config };
 };

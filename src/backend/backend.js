@@ -137,6 +137,8 @@ const handlers = {
             };
         }
         Object.keys(options).forEach(name => applyOption(opened, name, options[name]));
+        // Los mensajes del backend se guardan en ~/.zentcashwallet/logs (solo salen si el nivel de log no es DISABLED)
+        opened.setLoggerCallback(prettyMessage => ipcRenderer.send("backend:log", prettyMessage));
         wallet = opened;
         daemon = newDaemon;
         walletFile = file;
@@ -300,7 +302,30 @@ const handlers = {
     async transactions({ count }) {
         if (!wallet) return noWallet();
         lastTxCount = count;
-        return { ok: true, transactions: formatTransactions(count) };
+        // El historial se reenvía a la interfaz con el nuevo tamaño y se mantiene en los siguientes eventos
+        emitTransactions();
+        return { ok: true };
+    },
+
+    // Búsqueda por altura de bloque, hash o payment ID (sin distinguir mayúsculas)
+    async searchTransactions({ query }) {
+        if (!wallet) return noWallet();
+        const term = String(query || "").trim().toUpperCase();
+        if (term === "") return { ok: true, transactions: [] };
+        const total = wallet.getNumTransactions(undefined, true);
+        const transactions = wallet
+            .getTransactions(0, total, true)
+            .filter(tx => [tx.blockHeight, tx.hash, tx.paymentID].some(v => String(v).toUpperCase().includes(term)))
+            .slice(0, 200)
+            .map(tx => ({
+                timestamp: tx.timestamp,
+                blockHeight: tx.blockHeight,
+                hash: tx.hash,
+                amount: tx.totalAmount(),
+                fee: tx.fee,
+                paymentID: tx.paymentID
+            }));
+        return { ok: true, transactions };
     },
 
     async createIntegratedAddress({ paymentID }) {

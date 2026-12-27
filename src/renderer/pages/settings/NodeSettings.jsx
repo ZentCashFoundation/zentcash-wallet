@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import il8n from "../../i18n";
+import il8n, { fmt } from "../../i18n";
 import { useConfig } from "../../context/ConfigContext";
 import { useWallet } from "../../context/WalletContext";
 import { atomicToHuman } from "../../utils/amounts";
@@ -41,11 +41,11 @@ export default function NodeSettings() {
                 setInfo(result);
                 setConnection(`${result.host}:${result.port}`);
                 await refresh();
-                setMessage({ type: "success", text: `Connected to ${result.host}:${result.port}` });
+                setMessage({ type: "success", text: fmt(il8n.connected_to, { node: `${result.host}:${result.port}` }) });
             } else {
                 setMessage({
                     type: "danger",
-                    text: result.code === "INVALID_NODE" ? "Enter a valid node as host:port" : result.error
+                    text: result.code === "INVALID_NODE" ? il8n.invalid_node : result.error
                 });
             }
         } catch (err) {
@@ -90,7 +90,7 @@ export default function NodeSettings() {
 
             {nodes.length > 0 && (
                 <div className="field">
-                    <label className="label">Select a node:</label>
+                    <label className="label">{il8n.select_a_node}</label>
                     <div className="select is-fullwidth">
                         <select defaultValue="" onChange={pickNode} disabled={busy}>
                             <option value="" disabled>

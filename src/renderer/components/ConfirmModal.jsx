@@ -1,8 +1,10 @@
+import il8n from "../i18n";
+
 export default function ConfirmModal({
     title,
     children,
-    confirmLabel = "OK",
-    cancelLabel = "Cancel",
+    confirmLabel = il8n.ok,
+    cancelLabel = il8n.cancel,
     danger = false,
     busy = false,
     onConfirm,

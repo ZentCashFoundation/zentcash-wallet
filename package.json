@@ -1,7 +1,7 @@
 {
   "name": "zentcash-wallet",
   "productName": "Zent Cash Wallet",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Zent Cash Wallet is a cross-platform GUI wallet written in JavaScript.",
   "license": "GPL-3.0",
   "author": "Zent Cash Foundation <developers@zent.cash>",

@@ -24,10 +24,10 @@ export default function StartupPage() {
             <p className="has-text-centered mb-2">{il8n.import_keys_seed}</p>
             <div className="buttons is-centered">
                 <button className="button is-large" onClick={() => navigate("/import/seed")}>
-                    Seed
+                    {il8n.seed_short}
                 </button>
                 <button className="button is-large" onClick={() => navigate("/import/keys")}>
-                    Keys
+                    {il8n.keys_short}
                 </button>
             </div>
         </Layout>

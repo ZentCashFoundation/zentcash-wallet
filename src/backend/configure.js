@@ -6,7 +6,7 @@
 
 import { MixinLimit, MixinLimits } from "zentcash-wallet-backend";
 import pkg from "../../package.json";
-import { discordURL, explorerURL, githubRepo, nodeListURL } from "../shared/links";
+import { discordURL, explorerURL, githubRepo, nodeListURL, priceApiLink, coinNameCoingecko } from "../shared/links";
 
 const configure = {
     /**
@@ -159,9 +159,9 @@ const configure = {
      * you just set this to an empty string. If you have another API you want
      * it to support, you're going to have to modify the code in Currency.js.
      */
-    priceApiLink: "https://api.coingecko.com/api/v3/simple/price",
+    priceApiLink,
 
-    coinNameCoingecko: "zent-cash",
+    coinNameCoingecko,
 
     DefaultDaemonRPCPort: "21698",
 

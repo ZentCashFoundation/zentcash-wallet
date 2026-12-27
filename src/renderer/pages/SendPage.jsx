@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import il8n from "../i18n";
+import il8n, { fmt } from "../i18n";
 import { useWallet } from "../context/WalletContext";
+import { usePrice } from "../context/PriceContext";
 import { atomicToHuman, humanToAtomic, isValidAmountInput, randomPaymentID } from "../utils/amounts";
 
 export default function SendPage() {
-    const { balance, nodeFee } = useWallet();
+    const { balance, sync, nodeFee } = useWallet();
+    const notSynced = Boolean(sync) && sync[2] > 0 && sync[0] < sync[2] - 1;
+    const { fiat } = usePrice();
     // La libreta de direcciones puede abrir esta pantalla con el contacto ya rellenado
     const { state: prefill } = useLocation();
     const [contacts, setContacts] = useState([]);
@@ -52,11 +55,11 @@ export default function SendPage() {
 
         if (balance && !sendAll) {
             if (atomic > balance[0] + balance[1]) {
-                fail("The transaction was not successful. You don't have enough funds!");
+                fail(il8n.err_not_enough_funds);
                 return;
             }
             if (atomic > balance[0]) {
-                fail("You don't have enough unlocked funds! Wait until your funds unlock then try again.");
+                fail(il8n.err_not_enough_unlocked);
                 return;
             }
         }
@@ -105,13 +108,18 @@ export default function SendPage() {
 
     return (
         <div className="box">
+            {notSynced && (
+                <div className="notification is-warning">
+                    {fmt(il8n.sync_warning, { current: sync[0], network: sync[2] })}
+                </div>
+            )}
             <form onSubmit={prepare}>
                 {contacts.length > 0 && (
                     <div className="field">
                         <div className="select is-fullwidth">
                             <select defaultValue="" onChange={pickContact}>
                                 <option value="" disabled>
-                                    Choose a contact...
+                                    {il8n.choose_contact}
                                 </option>
                                 {contacts.map((c, i) => (
                                     <option key={`${c.address}-${i}`} value={i}>
@@ -142,7 +150,7 @@ export default function SendPage() {
                         <input
                             className="input is-medium"
                             autoComplete="off"
-                            placeholder={sendAll ? "Sending entire wallet balance" : `How much to send (eg. 1000 ${il8n.ZTC})`}
+                            placeholder={sendAll ? il8n.sending_entire_balance : il8n.amount_example}
                             value={amount}
                             onChange={changeAmount}
                             disabled={sendAll}
@@ -159,6 +167,9 @@ export default function SendPage() {
                         />{" "}
                         {il8n.send_all}
                     </label>
+                    {!sendAll && amount !== "" && fiat(humanToAtomic(amount)) && (
+                        <p className="help">≈ {fiat(humanToAtomic(amount))}</p>
+                    )}
                     {nodeFee > 0 && (
                         <p className="help">
                             {il8n.node_fee} {atomicToHuman(nodeFee)} {il8n.ZTC}
@@ -209,7 +220,7 @@ export default function SendPage() {
                         </header>
                         <section className="modal-card-body">
                             <p className="mb-3" style={{ wordBreak: "break-all" }}>
-                                <b>Send to:</b>
+                                <b>{il8n.send_to_colon}</b>
                                 <br />
                                 {prepared.address}
                             </p>
@@ -219,7 +230,7 @@ export default function SendPage() {
                                 {atomicToHuman(prepared.amount + prepared.fee + prepared.nodeFee)} {il8n.ZTC}
                             </p>
                             <p className="mb-3">
-                                <b>Fee:</b>
+                                <b>{il8n.fee_colon}</b>
                                 <br />
                                 {atomicToHuman(prepared.fee + prepared.nodeFee)} {il8n.ZTC}
                                 {prepared.nodeFee > 0 &&
@@ -235,10 +246,10 @@ export default function SendPage() {
                         </section>
                         <footer className="modal-card-foot">
                             <button className={`button is-success${busy ? " is-loading" : ""}`} onClick={confirm} disabled={busy}>
-                                Send it!
+                                {il8n.send_it}
                             </button>
                             <button className="button" onClick={cancel} disabled={busy}>
-                                Wait a minute...
+                                {il8n.wait_a_minute}
                             </button>
                         </footer>
                     </div>

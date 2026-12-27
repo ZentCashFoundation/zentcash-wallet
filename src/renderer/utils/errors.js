@@ -10,7 +10,7 @@ export const walletError = result => {
         case "INVALID_HEIGHT":
             return il8n.please_enter_valid_height;
         case "SEED_MISMATCH":
-            return "The seed you input did not match the seed of the new wallet. Try again.";
+            return il8n.err_seed_mismatch;
         default:
             return (result && result.error) || il8n.import_import_wallet_error_message;
     }

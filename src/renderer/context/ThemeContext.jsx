@@ -9,7 +9,10 @@ export function ThemeProvider({ children }) {
     const [dark, setDark] = useState(null);
 
     useEffect(() => {
-        window.zent.config.get().then(config => setDark(Boolean(config.darkMode)));
+        window.zent.config
+            .get()
+            .then(config => setDark(Boolean(config.darkMode)))
+            .catch(() => setDark(false));
     }, []);
 
     useEffect(() => {

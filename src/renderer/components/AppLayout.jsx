@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useMatch, useNavigate } from "react-router-d
 import il8n from "../i18n";
 import { useWallet } from "../context/WalletContext";
 import { useConfig } from "../context/ConfigContext";
-import { atomicToHuman } from "../utils/amounts";
+import { usePrice } from "../context/PriceContext";
 import ThemeToggle from "./ThemeToggle";
 import logo from "../images/icons/32x32.png";
 
@@ -25,8 +25,16 @@ export default function AppLayout() {
     const location = useLocation();
     const { balance, sync, reset } = useWallet();
     const { config } = useConfig();
+    const { primary } = usePrice();
     const [ready, setReady] = useState(false);
+    const [query, setQuery] = useState("");
     const lockRef = useRef(null);
+
+    const search = e => {
+        e.preventDefault();
+        const term = query.trim();
+        if (term !== "") navigate("/search", { state: { query: term } });
+    };
 
     // Comprueba que hay una wallet abierta (por ejemplo tras recargar la ventana en desarrollo).
     // Si la hay, el backend vuelve a enviar su estado.
@@ -91,13 +99,29 @@ export default function AppLayout() {
                             {il8n.receive}
                         </NavTab>
                         <NavTab to="/addressbook" icon="fa-address-book">
-                            Address Book
+                            {il8n.nav_address_book}
                         </NavTab>
                         <NavTab to="/settings" icon="fa-cog">
-                            Settings
+                            {il8n.nav_settings}
                         </NavTab>
                     </div>
                     <div className="navbar-end">
+                        <div className="navbar-item">
+                            <form onSubmit={search}>
+                                <div className="control has-icons-left">
+                                    <input
+                                        className="input is-small"
+                                        style={{ width: "11rem" }}
+                                        placeholder={il8n.search_placeholder}
+                                        value={query}
+                                        onChange={e => setQuery(e.target.value)}
+                                    />
+                                    <span className="icon is-small is-left">
+                                        <i className="fas fa-search" />
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
                         <div className="navbar-item">
                             <ThemeToggle />
                         </div>
@@ -124,7 +148,7 @@ export default function AppLayout() {
 
             <footer className="app-statusbar">
                 <span>
-                    {il8n.balance_colon} <b>{balance ? `${atomicToHuman(balance[0])} ${il8n.ZTC}` : "..."}</b>
+                    {il8n.balance_colon} <b>{balance ? primary(balance[0]) : "..."}</b>
                 </span>
                 <progress className={`progress is-small ${synced ? "is-success" : "is-info"}`} value={percent} max="100" />
                 <span>

@@ -9,8 +9,10 @@ contextBridge.exposeInMainWorld("zent", {
     },
     config: {
         get: () => ipcRenderer.invoke("config:get"),
-        set: (key, value) => ipcRenderer.invoke("config:set", key, value)
+        set: (key, value) => ipcRenderer.invoke("config:set", key, value),
+        setMany: values => ipcRenderer.invoke("config:setMany", values)
     },
+    price: { get: ticker => ipcRenderer.invoke("price:get", { ticker }) },
     addressBook: {
         get: () => ipcRenderer.invoke("addressBook:get"),
         set: list => ipcRenderer.invoke("addressBook:set", list)
@@ -27,6 +29,7 @@ contextBridge.exposeInMainWorld("zent", {
         cancelPrepared: params => ipcRenderer.invoke("wallet:cancelPrepared", params),
         transactions: params => ipcRenderer.invoke("wallet:transactions", params),
         createIntegratedAddress: params => ipcRenderer.invoke("wallet:createIntegratedAddress", params),
+        searchTransactions: params => ipcRenderer.invoke("wallet:searchTransactions", params),
         validateAddress: params => ipcRenderer.invoke("wallet:validateAddress", params),
         nodeInfo: () => ipcRenderer.invoke("wallet:nodeInfo"),
         changeNode: params => ipcRenderer.invoke("wallet:changeNode", params),

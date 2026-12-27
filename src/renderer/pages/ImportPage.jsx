@@ -116,7 +116,7 @@ export default function ImportPage({ mode }) {
 
                 <div className="buttons is-right mt-4">
                     <button type="button" className="button" onClick={() => navigate("/startup")} disabled={busy}>
-                        Back
+                        {il8n.back}
                     </button>
                     <button
                         type="submit"

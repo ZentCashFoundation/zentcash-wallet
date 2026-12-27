@@ -56,7 +56,7 @@ export default function WalletSettings() {
                         <input
                             className="input"
                             inputMode="numeric"
-                            placeholder="Enter a height to scan from..."
+                            placeholder={il8n.scan_from_height_placeholder}
                             value={height}
                             onChange={e => setHeight(e.target.value)}
                         />
@@ -84,9 +84,9 @@ export default function WalletSettings() {
                         checked={config.scanCoinbaseTransactions}
                         onChange={e => setOption("scanCoinbaseTransactions", e.target.checked)}
                     />{" "}
-                    Scan coinbase transactions
+                    {il8n.scan_coinbase}
                 </label>
-                <p className="help">Turn on if you have solo mined.</p>
+                <p className="help">{il8n.scan_coinbase_help}</p>
             </div>
 
             <div className="field">
@@ -96,12 +96,12 @@ export default function WalletSettings() {
                         checked={config.enableAutoOptimization}
                         onChange={e => setOption("enableAutoOptimization", e.target.checked)}
                     />{" "}
-                    Enable auto optimization
+                    {il8n.auto_optimization}
                 </label>
             </div>
 
             <div className="field mt-5">
-                <label className="label">WalletBackend log level</label>
+                <label className="label">{il8n.log_level}</label>
                 <div className="select">
                     <select value={config.logLevel} onChange={e => setOption("logLevel", e.target.value)}>
                         {logLevels.map(level => (
@@ -111,18 +111,18 @@ export default function WalletSettings() {
                         ))}
                     </select>
                 </div>
-                <p className="help">Useful for debugging.</p>
+                <p className="help">{il8n.log_level_help}</p>
             </div>
 
             {message && <div className={`notification is-${message.type} mt-4`}>{message.text}</div>}
 
             {confirming && (
                 <ConfirmModal
-                    title="Rescan Warning!"
+                    title={il8n.rescan_warning_title}
                     danger
                     busy={busy}
                     confirmLabel={il8n.ok}
-                    cancelLabel="Nevermind"
+                    cancelLabel={il8n.nevermind}
                     onConfirm={rescan}
                     onCancel={() => setConfirming(false)}
                 >

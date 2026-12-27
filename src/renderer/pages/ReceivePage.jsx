@@ -65,13 +65,13 @@ export default function ReceivePage() {
                             <span className="icon">
                                 <i className="fas fa-clipboard" />
                             </span>
-                            <span>{copied ? "Copied!" : il8n.copy_to_clipboard}</span>
+                            <span>{copied ? il8n.copied : il8n.copy_to_clipboard}</span>
                         </button>
                         <button className="button is-warning" onClick={() => integrate()}>
                             <span className="icon">
                                 <i className="fas fa-user" />
                             </span>
-                            <span>Create Integrated Address</span>
+                            <span>{il8n.create_integrated_address}</span>
                         </button>
                         <button className="button" onClick={reset}>
                             <span className="icon">
@@ -83,7 +83,7 @@ export default function ReceivePage() {
 
                     {integrated && (
                         <form onSubmit={submitID}>
-                            <p className="help">Payment ID used for Generation:</p>
+                            <p className="help">{il8n.payment_id_used}</p>
                             <div className="field has-addons">
                                 <div className="control is-expanded">
                                     <input
@@ -97,7 +97,7 @@ export default function ReceivePage() {
                                 </div>
                                 <div className="control">
                                     <button type="submit" className="button is-success">
-                                        Change
+                                        {il8n.change_btn}
                                     </button>
                                 </div>
                             </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
+import il8n from "../i18n";
 import NodeSettings from "./settings/NodeSettings";
 import WalletSettings from "./settings/WalletSettings";
 import DisplaySettings from "./settings/DisplaySettings";
@@ -8,17 +9,13 @@ import PlatformSettings from "./settings/PlatformSettings";
 
 const platformNames = { win32: "Windows", darwin: "macOS", linux: "Linux" };
 
+// labelKey: clave de traducción (se lee al renderizar para seguir el idioma activo)
 const tabs = [
-    { id: "node", label: "Node", icon: "fa-network-wired", Component: NodeSettings },
-    { id: "wallet", label: "Wallet", icon: "fa-wallet", Component: WalletSettings },
-    { id: "display", label: "Display", icon: "fa-desktop", Component: DisplaySettings },
-    { id: "security", label: "Security", icon: "fa-shield-alt", Component: SecuritySettings },
-    {
-        id: "platform",
-        label: platformNames[window.zent.platform] || "System",
-        icon: "fa-laptop",
-        Component: PlatformSettings
-    }
+    { id: "node", labelKey: "settings_node", icon: "fa-network-wired", Component: NodeSettings },
+    { id: "wallet", labelKey: "settings_wallet", icon: "fa-wallet", Component: WalletSettings },
+    { id: "display", labelKey: "settings_display", icon: "fa-desktop", Component: DisplaySettings },
+    { id: "security", labelKey: "settings_security", icon: "fa-shield-alt", Component: SecuritySettings },
+    { id: "platform", labelKey: null, icon: "fa-laptop", Component: PlatformSettings }
 ];
 
 export default function SettingsPage() {
@@ -27,11 +24,13 @@ export default function SettingsPage() {
     const [active, setActive] = useState(tabs.some(tab => tab.id === (state && state.tab)) ? state.tab : "node");
     const { Component } = tabs.find(tab => tab.id === active);
 
+    const label = tab => (tab.labelKey ? il8n[tab.labelKey] : platformNames[window.zent.platform] || il8n.platform_system);
+
     return (
         <div className="columns">
             <div className="column is-one-quarter">
                 <aside className="menu">
-                    <p className="menu-label">Settings</p>
+                    <p className="menu-label">{il8n.settings}</p>
                     <ul className="menu-list">
                         {tabs.map(tab => (
                             <li key={tab.id}>
@@ -45,7 +44,7 @@ export default function SettingsPage() {
                                     <span className="icon">
                                         <i className={`fas ${tab.icon}`} />
                                     </span>
-                                    <span>{tab.label}</span>
+                                    <span>{label(tab)}</span>
                                 </a>
                             </li>
                         ))}

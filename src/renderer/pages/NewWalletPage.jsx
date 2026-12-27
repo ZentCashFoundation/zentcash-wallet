@@ -97,7 +97,7 @@ export default function NewWalletPage() {
                     </div>
                     <p style={{ whiteSpace: "pre-line" }}>{il8n.please_save_your_keys}</p>
                     <button className="button" onClick={copySeed}>
-                        {copied ? "Copied!" : il8n.copy_to_clipboard}
+                        {copied ? il8n.copied : il8n.copy_to_clipboard}
                     </button>
                 </div>
             )}
@@ -121,11 +121,11 @@ export default function NewWalletPage() {
 
             <div className="buttons is-right mt-4">
                 <button className="button" onClick={back} disabled={busy}>
-                    Back
+                    {il8n.back}
                 </button>
                 {step !== "verify" ? (
                     <button className="button is-primary" onClick={next} disabled={!canContinue}>
-                        Next
+                        {il8n.next}
                     </button>
                 ) : (
                     <button

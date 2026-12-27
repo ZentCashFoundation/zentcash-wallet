@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-const ConfigContext = createContext({ config: null, update: async () => {}, refresh: async () => {} });
+const ConfigContext = createContext({
+    config: null,
+    update: async () => {},
+    updateMany: async () => {},
+    refresh: async () => {}
+});
 
 export const useConfig = () => useContext(ConfigContext);
 
@@ -15,7 +20,8 @@ export function ConfigProvider({ children }) {
     }, []);
 
     useEffect(() => {
-        refresh();
+        // Si falla, config queda en null y cada pantalla ya lo contempla; Entry muestra el error al usuario
+        refresh().catch(() => {});
     }, [refresh]);
 
     const update = async (key, value) => {
@@ -24,5 +30,11 @@ export function ConfigProvider({ children }) {
         return next;
     };
 
-    return <ConfigContext.Provider value={{ config, update, refresh }}>{children}</ConfigContext.Provider>;
+    const updateMany = async values => {
+        const next = await window.zent.config.setMany(values);
+        setConfig(next);
+        return next;
+    };
+
+    return <ConfigContext.Provider value={{ config, update, updateMany, refresh }}>{children}</ConfigContext.Provider>;
 }

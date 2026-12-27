@@ -19,7 +19,7 @@ export default function PlatformSettings() {
                         />{" "}
                         {config.minimizeToTray ? il8n.disable_close_to_tray : il8n.enable_close_to_tray}
                     </label>
-                    <p className="help">Closing the window keeps the wallet running in the system tray.</p>
+                    <p className="help">{il8n.tray_help}</p>
                 </div>
             )}
 
@@ -30,7 +30,7 @@ export default function PlatformSettings() {
                         checked={config.notifications}
                         onChange={e => update("notifications", e.target.checked)}
                     />{" "}
-                    Notifications when you receive funds
+                    {il8n.notifications_label}
                 </label>
             </div>
         </div>

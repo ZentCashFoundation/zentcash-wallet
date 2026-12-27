@@ -112,14 +112,14 @@ function Backup() {
                 <span className="icon">
                     <i className="fas fa-key" />
                 </span>
-                <span>Backup Wallet Keys/Seed</span>
+                <span>{il8n.backup_button}</span>
             </button>
 
             {asking && !keys && (
                 <ConfirmModal
-                    title="Enter your wallet password"
+                    title={il8n.enter_wallet_password}
                     busy={busy}
-                    confirmLabel="Show keys"
+                    confirmLabel={il8n.show_keys}
                     onConfirm={reveal}
                     onCancel={close}
                 >
@@ -140,7 +140,7 @@ function Backup() {
             )}
 
             {keys && (
-                <ConfirmModal title="Wallet keys" confirmLabel={il8n.ok} onConfirm={close}>
+                <ConfirmModal title={il8n.wallet_keys} confirmLabel={il8n.ok} onConfirm={close}>
                     <p className="mb-3" style={{ whiteSpace: "pre-line" }}>
                         {il8n.please_save_your_keys}
                     </p>
@@ -172,11 +172,11 @@ export default function SecuritySettings() {
                         checked={config.autoLockEnabled}
                         onChange={e => update("autoLockEnabled", e.target.checked)}
                     />{" "}
-                    Lock the wallet after a period of inactivity
+                    {il8n.autolock_enable}
                 </label>
             </div>
             <div className="field">
-                <label className="label">Autolock time interval (minutes)</label>
+                <label className="label">{il8n.autolock_interval}</label>
                 <div className="control">
                     <input
                         className="input"

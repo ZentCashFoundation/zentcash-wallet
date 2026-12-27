@@ -5,11 +5,17 @@ import {
     loadConfig,
     getConfig,
     setConfig,
+    setConfigMany,
     getAddressBook,
-    setAddressBook
+    setAddressBook,
+    appendLog,
+    logsDirectory
 } from "./storage";
 import { buildMenu } from "./menu";
-import { explorerURL, nodeListURL } from "../shared/links";
+import { checkForUpdates } from "./updates";
+import { makeTranslator, resolveLanguage } from "./strings";
+import { coinNameCoingecko, explorerURL, nodeListURL, priceApiLink } from "../shared/links";
+import currencies from "../shared/currencies.json";
 import iconPng from "../renderer/images/icon.png";
 import iconIco from "../renderer/images/icon.ico";
 import trayPng from "../renderer/images/icons/64x64.png";
@@ -17,6 +23,9 @@ import trayPng from "../renderer/images/icons/64x64.png";
 const isDev = process.env.NODE_ENV === "development";
 const isMac = process.platform === "darwin";
 const devUrl = "http://localhost:1212";
+
+// Traductor de los textos del proceso principal (menú, diálogos, bandeja). Se recalcula en applyLanguage().
+let t = makeTranslator("en");
 
 // webpack emite los iconos junto al bundle (dist/main/assets) y aquí llega su ruta relativa
 const iconPath = path.join(__dirname, process.platform === "win32" ? iconIco : iconPng);
@@ -64,7 +73,7 @@ const notifyIncoming = ({ amount }) => {
     if (!getConfig().notifications || !Notification.isSupported()) return;
     const notification = new Notification({
         title: app.getName(),
-        body: `You've just received ${atomicToHuman(amount)} ZTC`,
+        body: t("notif_received", { amount: atomicToHuman(amount) }),
         icon: iconPath
     });
     notification.on("click", showMainWindow);
@@ -72,6 +81,10 @@ const notifyIncoming = ({ amount }) => {
 };
 
 ipcMain.on("backend:ready", e => { if (fromBackend(e)) markReady(); });
+
+ipcMain.on("backend:log", (e, line) => {
+    if (fromBackend(e)) appendLog(text(line).slice(0, 4000));
+});
 
 ipcMain.on("backend:response", (e, { id, result, error }) => {
     if (!fromBackend(e) || !pending.has(id)) return;
@@ -118,7 +131,7 @@ const isInside = (parent, child) => {
 const askSavePath = async () => {
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
         defaultPath: app.getPath("documents"),
-        filters: [{ name: "Zent Cash Wallet File", extensions: ["wallet"] }]
+        filters: [{ name: t("filter_zent_wallet"), extensions: ["wallet"] }]
     });
     if (canceled || !filePath) return { canceled: true };
     const file = path.extname(filePath) ? filePath : `${filePath}.wallet`;
@@ -140,7 +153,34 @@ const saveThrough = async (method, params) => {
 
 ipcMain.handle("config:get", guard(() => getConfig()));
 
-ipcMain.handle("config:set", guard((_e, key, value) => setConfig(String(key), value)));
+ipcMain.handle("config:set", guard((_e, key, value) => afterConfigChange(setConfig(String(key), value))));
+
+ipcMain.handle("config:setMany", guard((_e, values) => afterConfigChange(setConfigMany(arg(values)))));
+
+// Precio de la moneda en una divisa (CoinGecko). Se pide aquí, no desde la interfaz, y se cachea un minuto.
+const priceCache = new Map();
+
+ipcMain.handle("price:get", guard(async (_e, p) => {
+    const ticker = text(arg(p).ticker).toLowerCase();
+    if (!currencies.some(c => c.ticker === ticker)) return { ok: false };
+    const cached = priceCache.get(ticker);
+    if (cached && Date.now() - cached.time < 60 * 1000) return { ok: true, price: cached.price };
+    try {
+        const response = await fetch(`${priceApiLink}?ids=${coinNameCoingecko}&vs_currencies=${ticker}`, {
+            signal: AbortSignal.timeout(10000)
+        });
+        if (!response.ok) return cached ? { ok: true, price: cached.price } : { ok: false };
+        const data = await response.json();
+        const price = data && data[coinNameCoingecko] && data[coinNameCoingecko][ticker];
+        if (typeof price !== "number" || !Number.isFinite(price)) {
+            return cached ? { ok: true, price: cached.price } : { ok: false };
+        }
+        priceCache.set(ticker, { price, time: Date.now() });
+        return { ok: true, price };
+    } catch {
+        return cached ? { ok: true, price: cached.price } : { ok: false };
+    }
+}));
 
 ipcMain.handle("addressBook:get", guard(() => getAddressBook()));
 
@@ -151,7 +191,10 @@ ipcMain.handle("clipboard:write", guard((_e, value) => clipboard.writeText(text(
 ipcMain.handle("dialog:openWallet", guard(async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         properties: ["openFile"],
-        filters: [{ name: "Wallet", extensions: ["wallet"] }, { name: "All files", extensions: ["*"] }]
+        filters: [
+            { name: t("filter_wallet"), extensions: ["wallet"] },
+            { name: t("filter_all"), extensions: ["*"] }
+        ]
     });
     return canceled ? null : filePaths[0];
 }));
@@ -194,6 +237,10 @@ ipcMain.handle("wallet:transactions", guard((_e, p) =>
 
 ipcMain.handle("wallet:createIntegratedAddress", guard((_e, p) =>
     callBackend("createIntegratedAddress", { paymentID: text(arg(p).paymentID).trim() })
+));
+
+ipcMain.handle("wallet:searchTransactions", guard((_e, p) =>
+    callBackend("searchTransactions", { query: text(arg(p).query).trim().slice(0, 128) })
 ));
 
 ipcMain.handle("wallet:validateAddress", guard((_e, p) =>
@@ -351,6 +398,8 @@ const menuActions = {
     password: () => sendToUi("password"),
     backup: () => sendToUi("backup"),
     donate: () => sendToUi("donate"),
+    checkUpdates: () => checkForUpdates({ parent: mainWindow, interactive: true, t }),
+    openLogs: () => shell.openPath(logsDirectory),
     closeWindow: () => mainWindow && mainWindow.close(),
     zoomIn: () => zoom(0.5),
     zoomOut: () => zoom(-0.5),
@@ -358,43 +407,43 @@ const menuActions = {
 
     save: async () => {
         const result = await callBackend("saveNow");
-        if (result.ok) await notice("info", "The wallet was saved successfully.");
-        else await notice("error", result.error || "The wallet was not saved successfully.");
+        if (result.ok) await notice("info", t("saved_ok"));
+        else await notice("error", result.error || t("not_saved"));
     },
 
     saveCopy: async () => {
         const { open } = await callBackend("status");
         if (!open) {
-            await notice("error", "Open a wallet first.");
+            await notice("error", t("open_wallet_first"));
             return;
         }
         const picked = await askSavePath();
         if (picked.canceled) return;
         if (picked.installDir) {
-            await notice("error", "You can not save the wallet in the installation directory.");
+            await notice("error", t("no_save_install_dir"));
             return;
         }
         const result = await callBackend("saveCopy", { walletFile: picked.file });
-        if (result.ok) await notice("info", `A copy of the wallet was saved to ${picked.file}`);
-        else await notice("error", "The copy was not saved successfully. Check directory permissions and try again.");
+        if (result.ok) await notice("info", t("copy_saved", { path: picked.file }));
+        else await notice("error", t("copy_failed"));
     },
 
     exportCsv: async () => {
         const result = await callBackend("exportTransactions");
         if (!result.ok) {
-            await notice("error", result.error || "The transactions could not be exported.");
+            await notice("error", result.error || t("export_failed"));
             return;
         }
         const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
             defaultPath: path.join(app.getPath("documents"), "transactions.csv"),
-            filters: [{ name: "CSV", extensions: ["csv"] }]
+            filters: [{ name: t("filter_csv"), extensions: ["csv"] }]
         });
         if (canceled || !filePath) return;
         try {
             fs.writeFileSync(filePath, toCsv(result.transactions));
-            await notice("info", `Your transactions were successfully exported to ${filePath}`);
+            await notice("info", t("export_ok", { path: filePath }));
         } catch (err) {
-            await notice("error", `The transactions could not be exported: ${err.message}`);
+            await notice("error", t("export_error", { error: err.message }));
         }
     }
 };
@@ -416,7 +465,7 @@ const attachContextMenu = win => {
         const template = [];
         if (/^[0-9a-fA-F]{64}$/.test(selection)) {
             template.push({
-                label: "Search block explorer for this hash",
+                label: t("ctx_search_hash"),
                 click: () =>
                     shell.openExternal(
                         `${explorerURL}/?hash=${encodeURIComponent(selection)}#blockchain_transaction`
@@ -488,17 +537,44 @@ const createMainWindow = () => {
     else mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
 };
 
+// Menú de la bandeja del sistema (en el idioma activo)
+const buildTrayMenu = () =>
+    Menu.buildFromTemplate([
+        { label: t("tray_show"), click: showMainWindow },
+        { label: t("tray_quit"), click: () => app.quit() }
+    ]);
+
 const createTray = () => {
     if (isMac) return;
     tray = new Tray(trayIconPath);
     tray.setToolTip(app.getName());
-    tray.setContextMenu(
-        Menu.buildFromTemplate([
-            { label: "Show App", click: showMainWindow },
-            { label: "Quit", click: () => app.quit() }
-        ])
-    );
+    tray.setContextMenu(buildTrayMenu());
     tray.on("click", showMainWindow);
+};
+
+// Calcula el idioma efectivo (config.language o, en automático, el del sistema) y, si ha cambiado,
+// reconstruye el menú de la aplicación y el de la bandeja.
+let appliedLanguage = null;
+const applyLanguage = () => {
+    const language = resolveLanguage(getConfig().language, app.getLocale());
+    if (language === appliedLanguage) return;
+    appliedLanguage = language;
+    t = makeTranslator(language);
+    Menu.setApplicationMenu(
+        buildMenu({
+            actions: menuActions,
+            version: `v${app.getVersion()}`,
+            productName: app.getName(),
+            isDev,
+            t
+        })
+    );
+    if (tray) tray.setContextMenu(buildTrayMenu());
+};
+
+const afterConfigChange = config => {
+    applyLanguage();
+    return config;
 };
 
 // Guarda la wallet antes de salir
@@ -519,15 +595,13 @@ app.on("activate", showMainWindow);
 app.whenReady().then(() => {
     if (!gotLock) return;
     loadConfig();
-    Menu.setApplicationMenu(
-        buildMenu({
-            actions: menuActions,
-            version: `v${app.getVersion()}`,
-            productName: app.getName(),
-            isDev
-        })
-    );
+    applyLanguage();
     createTray();
     createBackendWindow();
     createMainWindow();
+
+    // Aviso silencioso de nuevas versiones unos segundos después de arrancar (no en desarrollo)
+    if (!isDev) {
+        setTimeout(() => checkForUpdates({ parent: mainWindow, interactive: false, t }), 5000);
+    }
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import il8n from "../i18n";
+import il8n, { fmt } from "../i18n";
 import ConfirmModal from "../components/ConfirmModal";
 
 const emptyForm = { name: "", address: "", paymentID: "" };
@@ -41,11 +41,11 @@ export default function AddressBookPage() {
         const address = editing.address.trim();
         const paymentID = editing.paymentID.trim();
         if (name === "" || address === "") {
-            setError("A name and an address are required.");
+            setError(il8n.err_name_address_required);
             return;
         }
         if (contacts.some((c, i) => i !== editing.index && c.name.toLowerCase() === name.toLowerCase())) {
-            setError("There is already a contact with that name.");
+            setError(il8n.err_duplicate_contact);
             return;
         }
         setBusy(true);
@@ -93,7 +93,7 @@ export default function AddressBookPage() {
                 <div className="control is-expanded has-icons-left">
                     <input
                         className="input"
-                        placeholder="Search contacts..."
+                        placeholder={il8n.search_contacts}
                         value={filter}
                         onChange={e => setFilter(e.target.value)}
                     />
@@ -106,7 +106,7 @@ export default function AddressBookPage() {
                         <span className="icon">
                             <i className="fas fa-plus" />
                         </span>
-                        <span>Add contact</span>
+                        <span>{il8n.add_contact}</span>
                     </button>
                 </div>
             </div>
@@ -115,7 +115,7 @@ export default function AddressBookPage() {
                 <table className="table is-fullwidth is-striped is-hoverable">
                     <thead>
                         <tr>
-                            <th>Name</th>
+                            <th>{il8n.name}</th>
                             <th>{il8n.receiving_address}</th>
                             <th>{il8n.payment_id}</th>
                             <th />
@@ -150,12 +150,12 @@ export default function AddressBookPage() {
                                                 <i className="fas fa-paper-plane" />
                                             </span>
                                         </button>
-                                        <button className="button" title="Edit" onClick={() => startEdit(index)}>
+                                        <button className="button" title={il8n.edit} onClick={() => startEdit(index)}>
                                             <span className="icon">
                                                 <i className="fas fa-pen" />
                                             </span>
                                         </button>
-                                        <button className="button is-danger" title="Delete" onClick={() => setDeleting(index)}>
+                                        <button className="button is-danger" title={il8n.delete} onClick={() => setDeleting(index)}>
                                             <span className="icon">
                                                 <i className="fas fa-trash" />
                                             </span>
@@ -177,14 +177,14 @@ export default function AddressBookPage() {
 
             {editing && (
                 <ConfirmModal
-                    title={editing.index === null ? "Add contact" : "Edit contact"}
+                    title={editing.index === null ? il8n.add_contact : il8n.edit_contact}
                     busy={busy}
                     confirmLabel={il8n.ok}
                     onConfirm={save}
                     onCancel={() => setEditing(null)}
                 >
                     <div className="field">
-                        <label className="label">Name</label>
+                        <label className="label">{il8n.name}</label>
                         <input className="input" autoFocus value={editing.name} onChange={change("name")} />
                     </div>
                     <div className="field">
@@ -206,16 +206,14 @@ export default function AddressBookPage() {
 
             {deleting !== null && (
                 <ConfirmModal
-                    title="Delete contact"
+                    title={il8n.delete_contact}
                     danger
                     busy={busy}
-                    confirmLabel="Delete"
+                    confirmLabel={il8n.delete}
                     onConfirm={remove}
                     onCancel={() => setDeleting(null)}
                 >
-                    <p>
-                        Delete <b>{contacts[deleting] && contacts[deleting].name}</b> from your address book?
-                    </p>
+                    <p>{fmt(il8n.confirm_delete_contact, { name: contacts[deleting] ? contacts[deleting].name : "" })}</p>
                 </ConfirmModal>
             )}
         </div>
